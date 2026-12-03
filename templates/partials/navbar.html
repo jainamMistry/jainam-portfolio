@@ -1,0 +1,36 @@
+<header id="site-header" class="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-all duration-300">
+  <nav class="container-page flex h-16 items-center justify-between" aria-label="Primary">
+    <a href="#home" class="group flex items-center gap-2.5 font-medium" aria-label="{{ profile.name }} — home">
+      <span class="grid h-8 w-8 place-items-center rounded-lg bg-fg font-mono text-[13px] font-semibold text-bg transition group-hover:bg-accent group-hover:text-white">JM</span>
+      <span class="hidden sm:inline">{{ profile.name }}</span>
+    </a>
+
+    <ul class="hidden items-center gap-0.5 lg:flex">
+      {% for id, label in nav %}
+      <li><a class="nav-link" href="#{{ id }}" data-nav="{{ id }}">{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+
+    <div class="flex items-center gap-2">
+      <button type="button" id="theme-toggle" class="btn btn-ghost btn-sm !px-2.5" aria-label="Switch colour theme">
+        <span class="hidden [[data-theme=dark]_&]:inline">{% include "partials/icon.html" with name="sun" cls="h-4 w-4" %}</span>
+        <span class="hidden [[data-theme=light]_&]:inline">{% include "partials/icon.html" with name="moon" cls="h-4 w-4" %}</span>
+      </button>
+      <a href="{% url 'resume' %}" class="btn btn-primary btn-sm" data-resume>
+        {% include "partials/icon.html" with name="download" %}<span>Resume</span>
+      </a>
+      <button type="button" id="menu-toggle" class="btn btn-ghost btn-sm !px-2.5 lg:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <span data-icon-open>{% include "partials/icon.html" with name="menu" cls="h-[18px] w-[18px]" %}</span>
+        <span data-icon-close class="hidden">{% include "partials/icon.html" with name="x" cls="h-[18px] w-[18px]" %}</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="mobile-menu" class="hidden border-t border-line bg-bg/95 backdrop-blur-xl lg:hidden">
+    <ul class="container-page grid gap-1 py-4">
+      {% for id, label in nav %}
+      <li><a class="block rounded-lg px-3 py-3 text-base text-muted hover:bg-surface2 hover:text-fg" href="#{{ id }}" data-nav="{{ id }}">{{ label }}</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+</header>

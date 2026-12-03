@@ -1,0 +1,73 @@
+<section id="projects" class="section border-y border-line/60 bg-surface/30" aria-labelledby="projects-title">
+  <div class="container-page">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div class="reveal">
+        <p class="eyebrow">04 — Projects</p>
+        <h2 id="projects-title" class="section-title">Selected work.</h2>
+        <p class="section-lead">Production systems and applied ML. Open any project for the full breakdown.</p>
+      </div>
+      <div class="reveal flex flex-wrap gap-2" role="group" aria-label="Filter projects" id="project-filters">
+        {% for key, label in project_filters %}
+        <button type="button" class="chip !px-3.5 !py-2 !text-[12.5px] cursor-pointer hover:text-fg aria-pressed:border-accent/60 aria-pressed:bg-accent/15 aria-pressed:text-fg" data-filter="{{ key }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ label }}</button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <p id="project-empty" class="mt-10 hidden text-muted">No projects match this filter.</p>
+
+    <div class="mt-10 grid grid-cols-1 gap-5 lg:grid-cols-2" id="project-grid">
+      {% for p in projects %}
+      <article class="reveal card card-hover flex flex-col p-6 sm:p-7 {% if forloop.first %}lg:col-span-2{% endif %}" data-project data-filters="{{ p.filters|join:' ' }}" data-spot>
+        <div class="flex items-start justify-between gap-4">
+          <p class="eyebrow !text-accent">{{ p.category_label }}</p>
+          <span class="font-mono text-xs text-muted">0{{ forloop.counter }}</span>
+        </div>
+
+        <h3 class="mt-4 text-2xl font-semibold sm:text-[1.75rem]">{{ p.name }}</h3>
+        <p class="mt-2 max-w-2xl text-muted">{{ p.tagline }}</p>
+
+        <div class="mt-5 flex flex-wrap gap-x-8 gap-y-3">
+          {% for m in p.metrics %}
+          <div><span class="text-2xl font-semibold text-gradient">{{ m.value }}</span> <span class="text-sm text-muted">{{ m.label }}</span></div>
+          {% endfor %}
+        </div>
+
+        {% if forloop.first %}
+        <ul class="mt-5 grid gap-2 text-sm text-fg/85 sm:grid-cols-2">
+          {% for f in p.features|slice:":4" %}<li class="flex gap-2">{% include "partials/icon.html" with name="check" cls="mt-0.5 h-4 w-4 shrink-0 text-accent2" %}<span>{{ f }}</span></li>{% endfor %}
+        </ul>
+        {% endif %}
+
+        <ul class="mt-5 flex flex-wrap gap-2" aria-label="Technology stack">
+          {% for t in p.stack %}<li class="chip">{{ t }}</li>{% endfor %}
+        </ul>
+
+        <div class="mt-auto flex flex-wrap items-center gap-3 pt-7">
+          <button type="button" class="btn btn-primary btn-sm" data-open-project="{{ p.slug }}" aria-haspopup="dialog">View details {% include "partials/icon.html" with name="arrow-ur" %}</button>
+          {% if p.live %}<a href="{{ p.live }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Live site {% include "partials/icon.html" with name="arrow-ur" %}</a>{% endif %}
+          {% if p.github %}<a href="{{ p.github }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">{% include "partials/icon.html" with name="github" %} Source</a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# Detail dialog — filled by main.js from the JSON below #}
+  <dialog id="project-dialog" class="project-dialog w-full" aria-labelledby="pd-title">
+    <div class="mx-auto my-6 w-[calc(100%-2rem)] max-w-2xl overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl">
+      <div class="flex items-start justify-between gap-4 border-b border-line p-6">
+        <div><p class="eyebrow" id="pd-cat"></p><h3 id="pd-title" class="mt-2 text-2xl font-semibold"></h3></div>
+        <button type="button" class="btn btn-ghost btn-sm !px-2.5" data-close-dialog aria-label="Close project details">{% include "partials/icon.html" with name="x" cls="h-[18px] w-[18px]" %}</button>
+      </div>
+      <div class="max-h-[70dvh] space-y-6 overflow-y-auto p-6">
+        <p id="pd-summary" class="leading-relaxed text-muted"></p>
+        <div><h4 class="eyebrow">Highlights</h4><ul id="pd-features" class="mt-3 space-y-2.5 text-[15px]"></ul></div>
+        <div id="pd-flow-wrap"><h4 class="eyebrow">Flow</h4><ol id="pd-flow" class="mt-3 flex flex-wrap items-center gap-2 font-mono text-xs"></ol></div>
+        <div><h4 class="eyebrow">Stack</h4><ul id="pd-stack" class="mt-3 flex flex-wrap gap-2"></ul></div>
+        <p id="pd-note" class="rounded-lg border border-line bg-surface2/60 px-4 py-3 text-sm text-muted"></p>
+      </div>
+      <div id="pd-links" class="flex flex-wrap gap-3 border-t border-line bg-surface2/40 p-5"></div>
+    </div>
+  </dialog>
+  {{ projects|json_script:"projects-data" }}
+</section>

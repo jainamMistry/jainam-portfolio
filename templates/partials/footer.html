@@ -1,0 +1,28 @@
+<footer class="border-t border-line bg-bg">
+  <div class="container-page grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
+    <div>
+      <a href="#home" class="inline-flex items-center gap-2.5 font-medium">
+        <span class="grid h-8 w-8 place-items-center rounded-lg bg-fg font-mono text-[13px] font-semibold text-bg">JM</span>{{ profile.name }}
+      </a>
+      <p class="mt-4 max-w-xs text-sm leading-relaxed text-muted">Backend developer building scalable systems, secure REST APIs and data-driven applications.</p>
+    </div>
+    <nav aria-label="Footer">
+      <p class="font-mono text-xs uppercase tracking-widest text-muted">Navigate</p>
+      <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+        {% for id, label in nav %}<li><a class="text-fg/80 transition hover:text-accent2" href="#{{ id }}">{{ label }}</a></li>{% endfor %}
+      </ul>
+    </nav>
+    <div>
+      <p class="font-mono text-xs uppercase tracking-widest text-muted">Elsewhere</p>
+      <ul class="mt-4 space-y-2 text-sm">
+        <li><a class="inline-flex items-center gap-2 text-fg/80 transition hover:text-accent2" href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">{% include "partials/icon.html" with name="github" %} GitHub</a></li>
+        <li><a class="inline-flex items-center gap-2 text-fg/80 transition hover:text-accent2" href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer">{% include "partials/icon.html" with name="linkedin" %} LinkedIn</a></li>
+        <li><a class="inline-flex items-center gap-2 text-fg/80 transition hover:text-accent2" href="mailto:{{ profile.email }}">{% include "partials/icon.html" with name="mail" %} {{ profile.email }}</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-line">
+    <p class="container-page py-5 text-xs text-muted">© {% now "Y" %} {{ profile.name }}. All rights reserved.</p>
+  </div>
+</footer>
+<button type="button" id="to-top" class="fixed bottom-5 right-5 z-40 grid h-11 w-11 translate-y-3 place-items-center rounded-full border border-line bg-surface/90 text-fg opacity-0 shadow-lg backdrop-blur transition duration-300 hover:border-accent pointer-events-none" aria-label="Back to top">{% include "partials/icon.html" with name="arrow-up" cls="h-[18px] w-[18px]" %}</button>

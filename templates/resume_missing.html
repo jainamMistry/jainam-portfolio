@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Resume unavailable — {{ profile.name }}{% endblock %}
+{% block body %}
+<main id="main" class="grid min-h-screen place-items-center px-6">
+  <div class="card max-w-lg p-8 text-center">
+    <h1 class="text-2xl font-semibold">Resume temporarily unavailable</h1>
+    <p class="mt-3 text-muted">The PDF couldn't be found on the server right now. You can request it directly and I'll send it over.</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-3">
+      <a class="btn btn-primary" href="mailto:{{ profile.email }}?subject=Resume%20request">Email me</a>
+      <a class="btn btn-ghost" href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a class="btn btn-ghost" href="/">Back to portfolio</a>
+    </div>
+  </div>
+</main>
+{% endblock %}

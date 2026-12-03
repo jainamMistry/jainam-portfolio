@@ -1,110 +1,124 @@
-from django.shortcuts import render, HttpResponse, HttpResponseRedirect, redirect, get_object_or_404
-from django.http import Http404
-from home.models import Blog
+import logging
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib import messages
-from django.core.paginator import Paginator
-from django.core.mail import send_mail
-from django.db.models import Q
-import random
-import re
+from django.contrib.staticfiles import finders
+from django.core.cache import cache
+from django.core.mail import EmailMessage
+from django.http import FileResponse, HttpResponse, JsonResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_GET, require_http_methods
 
-# Create your views here.
-def index (request):
-    blogs = Blog.objects.all()
-    random_blogs = random.sample(list(blogs), 3)
-    context = {'random_blogs': random_blogs}
-    return render(request, 'index.html', context)
+from . import content
+from .forms import ContactForm
 
-def about (request):
-    return render(request, 'about.html')
+logger = logging.getLogger(__name__)
 
-def thanks(request):
-    return render(request, 'thanks.html')
-
-def contact (request):
-    if request.method == 'POST':
-        name = request.POST.get('name')
-        email = request.POST.get('email')
-        phone = request.POST.get('phone')
-        message = request.POST.get('message')
-        invalid_imput = ['', ' ']
-        if name in invalid_imput or email in invalid_imput or phone in invalid_imput or message in invalid_imput:
-            messages.error(request, 'One or more fields are empty!')
-        else:
-            email_pattern = re.compile(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$')
-            phone_pattern = re.compile(r'^[0-9]{10}$')
-
-            if email_pattern.match(email) and phone_pattern.match(phone):
-                form_data = {
-                'name':name,
-                'email':email,
-                'phone':phone,
-                'message':message,
-                }
-                message = '''
-                From:\n\t\t{}\n
-                Message:\n\t\t{}\n
-                Email:\n\t\t{}\n
-                Phone:\n\t\t{}\n
-                '''.format(form_data['name'], form_data['message'], form_data['email'],form_data['phone'])
-                send_mail('You got a mail!', message, '', ['dev.ash.py@gmail.com'])
-                messages.success(request, 'Your message was sent.')
-                # return HttpResponseRedirect('/thanks')
-            else:
-                messages.error(request, 'Email or Phone is Invalid!')
-    return render(request, 'contact.html', {})
-
-def projects (request):
-    return render(request, 'projects.html')
-
-def blog(request):
-    blogs = Blog.objects.all().order_by('-time')
-    paginator = Paginator(blogs, 3)
-    page = request.GET.get('page')
-    blogs = paginator.get_page(page)
-    context = {'blogs': blogs}
-    return render(request, 'blog.html', context)
-
-def category(request, category):
-    category_posts = Blog.objects.filter(category=category).order_by('-time')
-    if not category_posts:
-        message = f"No posts found in category: '{category}'"
-        return render(request, "category.html", {"message": message})
-    paginator = Paginator(category_posts, 3)
-    page = request.GET.get('page')
-    category_posts = paginator.get_page(page)
-    return render(request, "category.html", {"category": category, 'category_posts': category_posts})
-
-def categories(request):
-    all_categories = Blog.objects.values('category').distinct().order_by('category')
-    return render(request, "categories.html", {'all_categories': all_categories})
-
-def search(request):
-    query = request.GET.get('q')
-    query_list = query.split()
-    results = Blog.objects.none()
-    for word in query_list:
-        results = results | Blog.objects.filter(Q(title__contains=word) | Q(content__contains=word)).order_by('-time')
-    paginator = Paginator(results, 3)
-    page = request.GET.get('page')
-    results = paginator.get_page(page)
-    if len(results) == 0:
-        message = "Sorry, no results found for your search query."
-    else:
-        message = ""
-    return render(request, 'search.html', {'results': results, 'query': query, 'message': message})
+RESUME_STATIC_PATH = "files/" + content.PROFILE["resume_filename"]
+CONTACT_LIMIT = 5          # messages ...
+CONTACT_WINDOW = 60 * 60   # ... per hour per IP
 
 
-def blogpost (request, slug):
+def _resume_path():
+    """Locate the resume PDF in static source dirs, falling back to STATIC_ROOT."""
+    found = finders.find(RESUME_STATIC_PATH)
+    if found:
+        return Path(found)
+    candidate = Path(settings.STATIC_ROOT) / RESUME_STATIC_PATH
+    return candidate if candidate.is_file() else None
+
+
+def _client_ip(request):
+    fwd = request.META.get("HTTP_X_FORWARDED_FOR")
+    return (fwd.split(",")[0].strip() if fwd else request.META.get("REMOTE_ADDR", "unknown"))
+
+
+def _is_ajax(request):
+    return (
+        request.headers.get("x-requested-with") == "XMLHttpRequest"
+        or "application/json" in request.headers.get("accept", "")
+    )
+
+
+def index(request):
+    context = {
+        "about": content.ABOUT,
+        "experience": content.EXPERIENCE,
+        "skills": content.SKILLS,
+        "projects": content.PROJECTS,
+        "project_filters": content.PROJECT_FILTERS,
+        "education": content.EDUCATION,
+        "achievements": content.ACHIEVEMENTS,
+        "nav": content.NAV,
+        "form": ContactForm(),
+    }
+    return render(request, "index.html", context)
+
+
+@require_http_methods(["GET", "POST"])
+def contact(request):
+    if request.method == "GET":
+        return redirect("/#contact")
+
+    ajax = _is_ajax(request)
+    ip = _client_ip(request)
+    key = f"contact-throttle:{ip}"
+    count = cache.get(key, 0)
+
+    def fail(errors, status=400, message="Please fix the highlighted fields."):
+        if ajax:
+            return JsonResponse({"ok": False, "message": message, "errors": errors}, status=status)
+        messages.error(request, message)
+        return redirect("/#contact")
+
+    if count >= CONTACT_LIMIT:
+        return fail({}, 429, "Too many messages sent recently. Please email me directly instead.")
+
+    form = ContactForm(request.POST)
+    if not form.is_valid():
+        errors = {f: [str(e) for e in errs] for f, errs in form.errors.items()}
+        if "__all__" in errors:  # honeypot tripped: pretend nothing special happened
+            errors = {"message": ["Your message could not be sent."]}
+        return fail(errors)
+
+    msg = form.save()
+    cache.set(key, count + 1, CONTACT_WINDOW)
+
     try:
-        blog = Blog.objects.get(slug=slug)
-        context = {'blog': blog}
-        return render(request, 'blogpost.html', context)
-    except Blog.DoesNotExist:
-        context = {'message': 'Blog post not found'}
-        return render(request, '404.html', context, status=404)
+        EmailMessage(
+            subject=f"[Portfolio] {msg.subject}",
+            body=f"From: {msg.name} <{msg.email}>\n\n{msg.message}",
+            to=[settings.CONTACT_RECIPIENT],
+            reply_to=[msg.email],
+        ).send(fail_silently=False)
+        msg.email_sent = True
+        msg.save(update_fields=["email_sent"])
+    except Exception:  # noqa: BLE001 - message is already stored; don't lose it
+        logger.exception("Contact email delivery failed for message %s", msg.pk)
 
-# def blogpost (request, slug):
-#     blog = Blog.objects.filter(slug=slug).first()
-#     context = {'blog': blog}
-#     return render(request, 'blogpost.html', context)
+    success = "Thanks — your message has been received. I'll get back to you soon."
+    if ajax:
+        return JsonResponse({"ok": True, "message": success})
+    messages.success(request, success)
+    return redirect("/#contact")
+
+
+@require_GET
+def resume_download(request):
+    path = _resume_path()
+    if path is None:
+        return render(request, "resume_missing.html", status=404)
+    response = FileResponse(open(path, "rb"), content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="{content.PROFILE["resume_filename"]}"'
+    return response
+
+
+@require_GET
+def robots_txt(request):
+    lines = ["User-agent: *", "Allow: /", "Disallow: /admin/", f"Sitemap: {request.build_absolute_uri('/')}"]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
+
+
+def page_not_found(request, exception=None):
+    return render(request, "404.html", status=404)

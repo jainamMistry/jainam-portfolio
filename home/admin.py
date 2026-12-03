@@ -1,16 +1,14 @@
 from django.contrib import admin
-from django import forms
-from home.models import Blog
 
-# Register your models here.
-class BlogAdminForm(forms.ModelForm):
-    content = forms.CharField(widget=forms.Textarea(attrs={'id': "richtext_field"}))
+from .models import ContactMessage
 
-    class Meta:
-        model = Blog
-        fields = "__all__"
 
-class BlogAdmin(admin.ModelAdmin):
-    form = BlogAdminForm
+@admin.register(ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = ("subject", "name", "email", "created_at", "email_sent")
+    list_filter = ("email_sent", "created_at")
+    search_fields = ("name", "email", "subject", "message")
+    readonly_fields = ("name", "email", "subject", "message", "created_at", "email_sent")
 
-admin.site.register(Blog, BlogAdmin)
+    def has_add_permission(self, request):
+        return False

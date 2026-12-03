@@ -1,0 +1,41 @@
+<section id="contact" class="section border-t border-line/60 bg-surface/30" aria-labelledby="contact-title">
+  <div class="container-page grid grid-cols-1 gap-12 lg:grid-cols-[1fr_1.15fr]">
+    <div class="reveal">
+      <p class="eyebrow">06 — Contact</p>
+      <h2 id="contact-title" class="section-title">Let's build something reliable.</h2>
+      <p class="section-lead">Hiring for a backend role or have a project in mind? Send a message — I read everything.</p>
+
+      <ul class="mt-9 space-y-3">
+        <li><a class="group flex items-center gap-4 rounded-xl border border-line bg-surface/70 p-4 transition hover:border-accent/50" href="mailto:{{ profile.email }}">{% include "partials/icon.html" with name="mail" cls="h-5 w-5 text-accent2" %}<span><span class="block text-xs text-muted">Email</span>{{ profile.email }}</span></a></li>
+        <li><a class="group flex items-center gap-4 rounded-xl border border-line bg-surface/70 p-4 transition hover:border-accent/50" href="tel:{{ profile.phone_href }}">{% include "partials/icon.html" with name="phone" cls="h-5 w-5 text-accent2" %}<span><span class="block text-xs text-muted">Phone</span>{{ profile.phone }}</span></a></li>
+        <li><a class="group flex items-center gap-4 rounded-xl border border-line bg-surface/70 p-4 transition hover:border-accent/50" href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer">{% include "partials/icon.html" with name="linkedin" cls="h-5 w-5 text-accent2" %}<span><span class="block text-xs text-muted">LinkedIn</span>/in/jainam-mistry</span></a></li>
+        <li><a class="group flex items-center gap-4 rounded-xl border border-line bg-surface/70 p-4 transition hover:border-accent/50" href="{{ profile.github }}" target="_blank" rel="noopener noreferrer">{% include "partials/icon.html" with name="github" cls="h-5 w-5 text-accent2" %}<span><span class="block text-xs text-muted">GitHub</span>github.com/jainamMistry</span></a></li>
+        <li class="flex items-center gap-4 rounded-xl border border-line bg-surface/70 p-4">{% include "partials/icon.html" with name="pin" cls="h-5 w-5 text-accent2" %}<span><span class="block text-xs text-muted">Location</span>{{ profile.location }}</span></li>
+      </ul>
+      <a href="{% url 'resume' %}" class="btn btn-ghost mt-6" data-resume>{% include "partials/icon.html" with name="download" %} Download my resume (PDF)</a>
+    </div>
+
+    <div class="reveal card min-w-0 p-6 sm:p-8" style="--d:120ms">
+      <h3 class="text-xl font-semibold">Send a message</h3>
+
+      {# Live region for AJAX results; server-side messages render here too (no-JS fallback) #}
+      <div id="form-status" role="status" aria-live="polite" class="mt-4 {% if not messages %}hidden{% endif %}">
+        {% for m in messages %}
+        <p class="flex items-start gap-3 rounded-xl border px-4 py-3 text-sm {% if m.tags == 'success' %}border-emerald-400/40 bg-emerald-400/10 text-emerald-300{% else %}border-red-400/40 bg-red-400/10 text-red-300{% endif %}">{{ m }}</p>
+        {% endfor %}
+      </div>
+
+      <form id="contact-form" method="post" action="{% url 'contact' %}" class="mt-5 space-y-5" novalidate>
+        {% csrf_token %}
+        <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div><label for="id_name" class="mb-1.5 block text-sm font-medium">Name</label>{{ form.name }}<p class="err mt-1.5 hidden text-xs text-red-400" data-err="name"></p></div>
+          <div><label for="id_email" class="mb-1.5 block text-sm font-medium">Email</label>{{ form.email }}<p class="err mt-1.5 hidden text-xs text-red-400" data-err="email"></p></div>
+        </div>
+        <div><label for="id_subject" class="mb-1.5 block text-sm font-medium">Subject</label>{{ form.subject }}<p class="err mt-1.5 hidden text-xs text-red-400" data-err="subject"></p></div>
+        <div><label for="id_message" class="mb-1.5 block text-sm font-medium">Message</label>{{ form.message }}<p class="err mt-1.5 hidden text-xs text-red-400" data-err="message"></p></div>
+        <button type="submit" class="btn btn-primary w-full" id="submit-btn"><span data-label>Send message</span></button>
+      </form>
+    </div>
+  </div>
+</section>

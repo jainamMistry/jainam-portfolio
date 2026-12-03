@@ -1,1 +1,1 @@
-web: gunicorn blogApp.wsgi
+web: gunicorn blogApp.wsgi --log-file -

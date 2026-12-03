@@ -1,0 +1,54 @@
+<section id="about" class="section" aria-labelledby="about-title">
+  <div class="container-page">
+    <div class="reveal">
+      <p class="eyebrow">01 — About</p>
+      <h2 id="about-title" class="section-title">Backend engineering,<br class="hidden sm:block"> built to last.</h2>
+    </div>
+
+    <div class="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-14">
+      {# Profile card #}
+      <aside class="reveal card p-6 lg:sticky lg:top-24 lg:self-start" aria-label="Profile summary">
+        <div class="flex items-center gap-4">
+          <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-accent to-accent2 font-mono text-xl font-semibold text-white" aria-hidden="true">JM</div>
+          <div>
+            <p class="text-lg font-semibold leading-tight">{{ profile.name }}</p>
+            <p class="mt-1 text-sm text-muted">Software Engineer</p>
+          </div>
+        </div>
+        <dl class="mt-6 space-y-4 border-t border-line pt-5 text-sm">
+          <div class="flex gap-3">{% include "partials/icon.html" with name="briefcase" cls="mt-0.5 h-4 w-4 shrink-0 text-accent2" %}<div><dt class="text-muted">Currently</dt><dd>Junior Software Engineer, Maareva Agri Solutions</dd></div></div>
+          <div class="flex gap-3">{% include "partials/icon.html" with name="cap" cls="mt-0.5 h-4 w-4 shrink-0 text-accent2" %}<div><dt class="text-muted">Education</dt><dd>B.E., Gujarat Technological University</dd></div></div>
+          <div class="flex gap-3">{% include "partials/icon.html" with name="pin" cls="mt-0.5 h-4 w-4 shrink-0 text-accent2" %}<div><dt class="text-muted">Based in</dt><dd>{{ profile.location }}</dd></div></div>
+        </dl>
+        <div class="mt-6 flex gap-2 border-t border-line pt-5">
+          <a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm flex-1">{% include "partials/icon.html" with name="github" %} GitHub</a>
+          <a href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm flex-1">{% include "partials/icon.html" with name="linkedin" %} LinkedIn</a>
+        </div>
+      </aside>
+
+      <div>
+        <div class="space-y-5 text-[17px] leading-relaxed text-muted">
+          {% for p in about.paragraphs %}<p class="reveal">{{ p }}</p>{% endfor %}
+        </div>
+
+        <div class="mt-10 grid gap-3 sm:grid-cols-2">
+          {% for title, text in about.focus %}
+          <div class="reveal card card-hover p-5" style="--d:{{ forloop.counter0 }}00ms">
+            <p class="font-mono text-xs uppercase tracking-widest text-accent">{{ title }}</p>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{{ text }}</p>
+          </div>
+          {% endfor %}
+        </div>
+
+        <dl class="mt-10 grid grid-cols-2 divide-line overflow-hidden rounded-2xl border border-line bg-surface/60 sm:grid-cols-4 sm:divide-x">
+          {% for s in about.stats %}
+          <div class="reveal p-5 {% if forloop.counter0 >= 2 %}border-t border-line sm:border-t-0{% endif %}" style="--d:{{ forloop.counter0 }}00ms">
+            <dt class="order-2 mt-1 text-xs leading-snug text-muted">{{ s.label }}</dt>
+            <dd class="text-3xl font-semibold tracking-tight text-gradient">{{ s.value }}</dd>
+          </div>
+          {% endfor %}
+        </dl>
+      </div>
+    </div>
+  </div>
+</section>

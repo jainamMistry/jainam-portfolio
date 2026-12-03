@@ -1,0 +1,65 @@
+<section id="home" class="relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-24" aria-labelledby="hero-title">
+  <div class="bg-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+  <div class="pointer-events-none absolute -top-40 left-1/2 h-[28rem] w-[46rem] -translate-x-1/2 rounded-full bg-accent/15 blur-[120px]" aria-hidden="true"></div>
+
+  <div class="container-page relative grid grid-cols-1 items-center gap-14 lg:grid-cols-[1.05fr_1fr]">
+    <div>
+      <p class="reveal inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-[13px] text-muted">
+        <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400/70"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span></span>
+        {{ profile.availability }}
+      </p>
+
+      <h1 id="hero-title" class="reveal mt-6 text-[2.6rem] font-semibold leading-[1.02] sm:text-6xl lg:text-[4.25rem]" style="--d:80ms">
+        Hi, I'm <span class="text-gradient">{{ profile.name }}</span>
+      </h1>
+
+      <p class="reveal mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-sm text-fg/90 sm:text-[15px]" style="--d:140ms">
+        {% for r in profile.roles %}<span>{{ r }}</span>{% if not forloop.last %}<span class="text-accent2" aria-hidden="true">|</span>{% endif %}{% endfor %}
+      </p>
+
+      <p class="reveal mt-6 max-w-xl text-lg leading-relaxed text-muted" style="--d:200ms">{{ profile.tagline }}</p>
+
+      <div class="reveal mt-8 flex flex-wrap items-center gap-3" style="--d:260ms">
+        <a href="{% url 'resume' %}" class="btn btn-primary" data-resume>{% include "partials/icon.html" with name="download" %} Download Resume</a>
+        <a href="#contact" class="btn btn-ghost">Get in touch {% include "partials/icon.html" with name="arrow-ur" %}</a>
+      </div>
+
+      <div class="reveal mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-muted" style="--d:320ms">
+        <span class="inline-flex items-center gap-2">{% include "partials/icon.html" with name="pin" %} {{ profile.location }}</span>
+        <a href="{{ profile.github }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 transition hover:text-fg">{% include "partials/icon.html" with name="github" %} GitHub</a>
+        <a href="{{ profile.linkedin }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 transition hover:text-fg">{% include "partials/icon.html" with name="linkedin" %} LinkedIn</a>
+      </div>
+    </div>
+
+    {# Animated terminal — illustrative code, typed once; static if JS is off / reduced motion #}
+    <div class="reveal relative min-w-0" style="--d:200ms">
+      <div class="absolute -inset-px rounded-2xl bg-gradient-to-br from-accent/40 via-transparent to-accent2/30 opacity-60" aria-hidden="true"></div>
+      <figure class="relative overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/30" aria-label="Illustrative Django REST Framework code sample">
+        <figcaption class="flex items-center justify-between border-b border-line bg-surface2/70 px-4 py-3">
+          <span class="flex gap-1.5" aria-hidden="true"><i class="h-2.5 w-2.5 rounded-full bg-fg/15"></i><i class="h-2.5 w-2.5 rounded-full bg-fg/15"></i><i class="h-2.5 w-2.5 rounded-full bg-fg/15"></i></span>
+          <span class="font-mono text-xs text-muted">audits/views.py <span class="text-muted/60">· illustrative</span></span>
+          <span class="w-10"></span>
+        </figcaption>
+<pre id="terminal" class="overflow-x-auto p-5 font-mono text-[12.5px] leading-[1.75] text-fg/90 sm:text-[13px]"><code><span class="tok-k">class</span> AuditViewSet(ModelViewSet):
+    permission_classes = [IsAuthenticated, HasAuditRole]
+
+    <span class="tok-k">def</span> get_queryset(self):
+        <span class="tok-c"># role-scoped, query-optimized, cached</span>
+        <span class="tok-k">return</span> (Audit.objects
+                .for_user(self.request.user)
+                .select_related(<span class="tok-s">"assignee"</span>))
+
+<span class="tok-c">$</span> python manage.py runserver
+<span class="tok-ok">GET /api/v1/audits/ 200 OK</span></code></pre>
+      </figure>
+
+      <ul class="mt-5 flex flex-wrap gap-2" aria-label="Core technologies">
+        {% for t in profile.hero_stack %}<li class="chip {% if forloop.counter0|divisibleby:3 %}chip-hot{% endif %} animate-floaty" style="animation-delay:{{ forloop.counter0 }}00ms">{{ t }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <a href="#about" class="absolute bottom-5 left-1/2 hidden -translate-x-1/2 text-muted transition hover:text-fg lg:block" aria-label="Scroll to About">
+    <span class="block h-9 w-5 rounded-full border border-line p-1"><span class="block h-2 w-full animate-floaty rounded-full bg-accent2"></span></span>
+  </a>
+</section>

@@ -1,0 +1,24 @@
+<section id="skills" class="section" aria-labelledby="skills-title">
+  <div class="container-page">
+    <div class="reveal">
+      <p class="eyebrow">03 — Skills</p>
+      <h2 id="skills-title" class="section-title">The toolbox.</h2>
+      <p class="section-lead">Grouped by what I use them for — no progress bars, just the technologies I've worked with.</p>
+    </div>
+
+    <div class="mt-12 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-6">
+      {% for cat in skills %}
+      <article class="reveal card card-hover p-6 {% cycle 'lg:col-span-3' 'lg:col-span-3' 'lg:col-span-2' 'lg:col-span-2' 'lg:col-span-2' 'lg:col-span-6' %}" style="--d:{{ forloop.counter0 }}00ms" data-spot>
+        <div class="flex items-baseline justify-between gap-3">
+          <h3 class="text-lg font-semibold">{{ cat.name }}</h3>
+          <span class="font-mono text-xs text-muted">{{ cat.items|length }}</span>
+        </div>
+        <p class="mt-1 text-sm text-muted">{{ cat.blurb }}</p>
+        <ul class="mt-5 flex flex-wrap gap-2">
+          {% for item in cat.items %}<li class="chip hover:-translate-y-0.5 hover:border-accent/60 hover:text-fg">{{ item }}</li>{% endfor %}
+        </ul>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
